@@ -26,7 +26,7 @@ app.use(cors(
 ))
 app.use(express.json());
 app.use(cookieParser());
-app.use(profileRouter);
-app.use(authRouter);
-app.use(connectionRequestRouter);
-app.use(userRouter);
+app.use("/api", profileRouter);
+app.use("/api", authRouter);
+app.use("/api", connectionRequestRouter);
+app.use("/api", userRouter);
