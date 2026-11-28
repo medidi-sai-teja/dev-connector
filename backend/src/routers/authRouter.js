@@ -40,7 +40,12 @@ authRouter.post('/signup', validateSignUpData, async (req, res)=>{
             });
             await user.save();
             const token = await user.getJWT();
-            res.cookie("token", token, {expires: new Date(Date.now() + 8*60*60*1000)});
+            res.cookie("token", token, {
+                httpOnly: true,
+                secure: true,          // ← required for HTTPS (production)
+                sameSite: "None",      // ← required for cross-domain cookies
+                maxAge: 1000 * 60 * 60 * 24
+            });
 
             res.status(200).send("Signed up Successfully!!");
         }
@@ -83,7 +88,12 @@ authRouter.post('/login', async (req, res)=>{
         }
         // After successful authentication, generate a JWT and set as a cookie in res header
         const token = await userFromDB.getJWT();
-        res.cookie("token", token, {expires: new Date(Date.now() + 8*60*60*1000)});
+        res.cookie("token", token, {
+                httpOnly: true,
+                secure: true,          // ← required for HTTPS (production)
+                sameSite: "None",      // ← required for cross-domain cookies
+                maxAge: 1000 * 60 * 60 * 24
+            });
         // res.cookie("token", token, {expires: '7d'});
 
         res.status(200).json(userFromDB);
