@@ -6,8 +6,12 @@ const {UserModel} = require('../models/userModel.js');
 const auth = async (req, res, next) =>{
 
     try{
-        // get the cookie
-        const {token}= req.cookies;
+        // get the bearer token from the Authorization header
+        const authHeader = req.headers.authorization;
+        const token = authHeader?.startsWith("Bearer ")
+            ? authHeader.slice(7)
+            : null;
+
         if(!token){
             return res.status(401).send('Unauthorized!! Please login to access this resource.')
         }
@@ -25,7 +29,7 @@ const auth = async (req, res, next) =>{
         req.user = userFromDB;
         next();
     }catch(err){
-        res.send(err.message);
+        res.status(401).send(err.message);
     }
 
 }

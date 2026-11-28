@@ -40,14 +40,11 @@ authRouter.post('/signup', validateSignUpData, async (req, res)=>{
             });
             await user.save();
             const token = await user.getJWT();
-            res.cookie("token", token, {
-                httpOnly: true,
-                secure: true,          // ← required for HTTPS (production)
-                sameSite: "None",      // ← required for cross-domain cookies
-                maxAge: 1000 * 60 * 60 * 24
+            res.status(200).json({
+                message: "Signed up Successfully!!",
+                token: token,
+                user: user
             });
-
-            res.status(200).send("Signed up Successfully!!");
         }
     }catch(err){
         console.log(err);
@@ -88,15 +85,20 @@ authRouter.post('/login', async (req, res)=>{
         }
         // After successful authentication, generate a JWT and set as a cookie in res header
         const token = await userFromDB.getJWT();
-        res.cookie("token", token, {
-                httpOnly: true,
-                secure: true,          // ← required for HTTPS (production)
-                sameSite: "None",      // ← required for cross-domain cookies
-                maxAge: 1000 * 60 * 60 * 24
-            });
+        // res.cookie("token", token, {
+        //         httpOnly: true,
+        //         secure: true,          // ← required for HTTPS (production)
+        //         sameSite: "None",      // ← required for cross-domain cookies
+        //         maxAge: 1000 * 60 * 60 * 24
+        //     });
         // res.cookie("token", token, {expires: '7d'});
 
-        res.status(200).json(userFromDB);
+        // res.status(200).json(userFromDB);
+       res.status(200).json({
+           message: "Login successful",
+           token: token,
+           user: userFromDB
+       });
    }catch(err){
         console.log(err);
         res.status(400).send(err.message);
@@ -106,8 +108,7 @@ authRouter.post('/login', async (req, res)=>{
 
 
 authRouter.post('/logout', auth, async (req, res)=>{
-    res.cookie("token", null, {expires: new Date(Date.now())});
-    res.send("Logout Successful.");
+    res.status(200).send("Logout Successful.");
 
     
 })

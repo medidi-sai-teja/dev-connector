@@ -1,7 +1,6 @@
 import { useState } from "react";
 import UserCard from "./UserCard";
-import axios from "axios";
-import { BASE_URL } from "../utils/constants";
+import api from "../utils/api";
 import { useDispatch } from "react-redux";
 import { addUser } from "../utils/userSlice";
 
@@ -20,8 +19,8 @@ const EditProfile = ({ user }) => {
     //Clear Errors
     setError("");
     try {
-      const res = await axios.patch(
-        BASE_URL + "/profile/edit",
+      const res = await api.patch(
+        "/profile/edit",
         {
           name,
           profilePictureURL,
@@ -29,8 +28,7 @@ const EditProfile = ({ user }) => {
           gender,
           about,
           skills
-        },
-        { withCredentials: true }
+        }
       );
       dispatch(addUser(res?.data?.data));
       setShowToast(true);

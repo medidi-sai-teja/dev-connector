@@ -1,7 +1,6 @@
 import { Outlet, useNavigate } from "react-router-dom";
 import NavBar from "./NavBar";
-import axios from "axios";
-import { BASE_URL } from "../utils/constants";
+import api from "../utils/api";
 import { useDispatch, useSelector } from "react-redux";
 import { addUser } from "../utils/userSlice";
 import { useEffect } from "react";
@@ -14,19 +13,16 @@ const Body = () => {
   const fetchUser = async () => {
     if (userData) return;
     try {
-      const res = await axios.get(BASE_URL + "/profile/view", {
-        withCredentials: true,
-      });
+      const res = await api.get("/profile/view");
       dispatch(addUser(res.data));
     } catch (err) {
-
       console.error(err);
     }
   };
 
   useEffect(() => {
     fetchUser();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

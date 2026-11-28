@@ -1,5 +1,4 @@
-import axios from "axios";
-import { BASE_URL } from "../utils/constants";
+import api from "../utils/api";
 import { useDispatch } from "react-redux";
 import { removeUserFromFeed } from "../utils/feedSlice";
 
@@ -10,10 +9,9 @@ const UserCard = ({ user }) => {
 
   const handleSendRequest = async (status, userId) => {
     try {
-      const res = await axios.post(
-        BASE_URL + "/feed/requests/send/" + status + "/" + userId,
-        {},
-        { withCredentials: true }
+      const res = await api.post(
+        "/feed/requests/send/" + status + "/" + userId,
+        {}
       );
       dispatch(removeUserFromFeed(userId));
     } catch (err) {}

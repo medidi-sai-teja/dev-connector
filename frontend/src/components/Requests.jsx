@@ -1,8 +1,7 @@
-import axios from "axios";
-import { BASE_URL } from "../utils/constants";
+import api from "../utils/api";
 import { useDispatch, useSelector } from "react-redux";
 import { addRequests, removeRequest } from "../utils/requestSlice";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 const Requests = () => {
   const requests = useSelector((store) => store.requests);
@@ -11,10 +10,9 @@ const Requests = () => {
 // to accept or reject
   const reviewRequest = async (status, _id) => {
     try {
-      const res = axios.post(
-        BASE_URL + "/request/review/" + status + "/" + _id,
-        {},
-        { withCredentials: true }
+      const res = api.post(
+        "/request/review/" + status + "/" + _id,
+        {}
       );
       dispatch(removeRequest(_id));
     } catch (err) {}
@@ -22,9 +20,7 @@ const Requests = () => {
 
   const fetchRequests = async () => {
     try {
-      const res = await axios.get(BASE_URL + "/user/requests/received", {
-        withCredentials: true,
-      });
+      const res = await api.get("/user/requests/received");
       
       console.log(res.data)  
       dispatch(addRequests(res.data));

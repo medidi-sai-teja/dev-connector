@@ -1,6 +1,5 @@
-import axios from "axios";
-import { BASE_URL } from "../utils/constants";
 import { useEffect, useState } from "react";
+import api from "../utils/api";
 
 const Premium = () => {
   const [isUserPremium, setIsUserPremium] = useState(false);
@@ -9,9 +8,7 @@ const Premium = () => {
   }, []);
 
   const verifyPremiumUser = async () => {
-    const res = await axios.get(BASE_URL + "/premium/verify", {
-      withCredentials: true,
-    });
+    const res = await api.get("/premium/verify");
 
     if (res.data.isPremium) {
       setIsUserPremium(true);
@@ -19,12 +16,11 @@ const Premium = () => {
   };
 
   const handleBuyClick = async (type) => {
-    const order = await axios.post(
-      BASE_URL + "/payment/create",
+    const order = await api.post(
+      "/payment/create",
       {
         membershipType: type,
-      },
-      { withCredentials: true }
+      }
     );
 
     const { amount, keyId, currency, notes, orderId } = order.data;

@@ -1,7 +1,6 @@
-import axios from "axios";
+import api from "../utils/api";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { BASE_URL } from "../utils/constants";
 import { removeUser } from "../utils/userSlice";
 
 const NavBar = () => {
@@ -12,7 +11,7 @@ const NavBar = () => {
 
   const handleLogout = async () => {
     try {
-      await axios.post(BASE_URL + "/logout", {}, { withCredentials: true });
+      await api.post("/logout", {});
     } catch (err) {
       console.log("Logout error:", err);
     } finally {
@@ -21,6 +20,7 @@ const NavBar = () => {
       setTimeout(() => {
         dispatch(removeUser());
       }, 100);
+      localStorage.removeItem("token");
     }
   };
 

@@ -1,9 +1,8 @@
 import { useState } from "react";
-import axios from "axios";
 import { useDispatch } from "react-redux";
 import { addUser } from "../utils/userSlice";
 import { useNavigate } from "react-router-dom";
-import { BASE_URL } from "../utils/constants";
+import api from "../utils/api";
 
 const Login = () => {
   const [email, setEmailId] = useState("");
@@ -16,15 +15,16 @@ const Login = () => {
 
   const handleLogin = async () => {
     try {
-      const res = await axios.post(
-        BASE_URL + "/login",
+      const res = await api.post(
+        "/login",
         {
           email,
           password,
-        },
-        { withCredentials: true }
+        }
       );
-      dispatch(addUser(res.data));
+      localStorage.setItem("token", res.data.token);
+
+      dispatch(addUser(res.data.user));
       return navigate("/feed");
     } catch (err) {
       setError(err?.response?.data || "Something went wrong");
@@ -33,12 +33,12 @@ const Login = () => {
 
   const handleSignUp = async () => {
     try {
-      const res = await axios.post(
-        BASE_URL + "/signup",
-        { name, email, password },
-        { withCredentials: true }
+      const res = await api.post(
+        "/signup",
+        { name, email, password }
       );
-      dispatch(addUser(res.data));
+      localStorage.setItem("token", res.data.token);
+      dispatch(addUser(res.data.user));
       return navigate("/profile");
     } catch (err) {
       setError(err?.response?.data || "Something went wrong");
