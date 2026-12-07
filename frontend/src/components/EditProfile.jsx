@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import UserCard from "./UserCard";
 import api from "../utils/api";
 import { useDispatch } from "react-redux";
@@ -7,6 +7,8 @@ import { addUser } from "../utils/userSlice";
 const EditProfile = ({ user }) => {
   const [name, setName] = useState(user.name);
   const [profilePictureURL, setProfilePictureURL] = useState(user.profilePictureURL || "https://static.vecteezy.com/system/resources/thumbnails/068/203/135/small/abstract-human-silhouette-with-blue-gradient-isolated-on-transparent-background-png.png");
+  const [selectedPhoto, setSelectedPhoto] = useState(null);
+  const [photoPreview, setPhotoPreview] = useState("");
   const [age, setAge] = useState(user.age || "");
   const [gender, setGender] = useState(user.gender || "");
   const [about, setAbout] = useState(user.about || "");
@@ -14,6 +16,46 @@ const EditProfile = ({ user }) => {
   const [error, setError] = useState("");
   const dispatch = useDispatch();
   const [showToast, setShowToast] = useState(false);
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+
+  useEffect(() => () => {
+    if (photoPreview) URL.revokeObjectURL(photoPreview);
+  }, [photoPreview]);
+
+  const handlePhotoSelection = (event) => {
+    const file = event.target.files?.[0];
+    setError("");
+    if (file && file.size > 5 * 1024 * 1024) {
+      setError("Image must be 5 MB or smaller.");
+      event.target.value = "";
+      return;
+    }
+    setSelectedPhoto(file || null);
+    setPhotoPreview(file ? URL.createObjectURL(file) : "");
+  };
+
+  const uploadPhoto = async () => {
+    if (!selectedPhoto) return;
+    setError("");
+
+    const formData = new FormData();
+    formData.append("profilePicture", selectedPhoto);
+    setIsUploadingPhoto(true);
+
+    try {
+      const res = await api.post("/profile/photo", formData);
+      setProfilePictureURL(res.data.user.profilePictureURL);
+      setSelectedPhoto(null);
+      setPhotoPreview("");
+      dispatch(addUser(res.data.user));
+      setShowToast(true);
+      setTimeout(() => setShowToast(false), 3000);
+    } catch (err) {
+      setError(err.response?.data || "Unable to upload profile image.");
+    } finally {
+      setIsUploadingPhoto(false);
+    }
+  };
 
   const saveProfile = async () => {
     //Clear Errors
@@ -81,17 +123,28 @@ const EditProfile = ({ user }) => {
                     onChange={(e) => setGender(e.target.value)}
                   />
                 </label>
-                 <label className="form-control w-full max-w-xs my-2">
+                <div className="form-control w-full max-w-xs my-2">
                   <div className="label">
-                    <span className="label-text">Profile Picture:</span>
+                    <span className="label-text">Profile photo</span>
                   </div>
                   <input
-                    type="text"
-                    value={profilePictureURL}
-                    className="input input-bordered w-full max-w-xs"
-                    onChange={(e) => setProfilePictureURL(e.target.value)}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    className="file-input file-input-bordered w-full"
+                    onChange={handlePhotoSelection}
                   />
-                </label>
+                  <span className="mt-1 text-xs opacity-70">JPEG, PNG, WebP, or GIF. Maximum 5 MB.</span>
+                  {selectedPhoto && (
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm mt-2"
+                      onClick={uploadPhoto}
+                      disabled={isUploadingPhoto}
+                    >
+                      {isUploadingPhoto ? "Uploading..." : "Upload photo"}
+                    </button>
+                  )}
+                </div>
                 <label className="form-control w-full max-w-xs my-2">
                   <div className="label">
                     <span className="label-text">About:</span>
@@ -125,7 +178,7 @@ const EditProfile = ({ user }) => {
           </div>
         </div>
         <UserCard
-          user={{ name, profilePictureURL, age, gender, about, skills }}
+          user={{ name, profilePictureURL: photoPreview || profilePictureURL, age, gender, about, skills }}
         />
       </div>
       {showToast && (

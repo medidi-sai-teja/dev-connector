@@ -71,6 +71,22 @@ GET /profile/view
 PATCH /profile/edit
 ```
 <!-- ########################################### -->
+### Upload profile photo
+
+```
+POST /profile/photo
+```
+
+Requires a bearer access token and `multipart/form-data` with a `profilePicture` file field. Accepted formats are JPEG, PNG, WebP, and GIF; maximum file size is 5 MB. The backend stores the image in Cloudinary and returns the updated user profile.
+
+Configure these backend environment variables:
+
+```
+CLOUDINARY_CLOUD_NAME
+CLOUDINARY_API_KEY
+CLOUDINARY_API_SECRET
+```
+<!-- ########################################### -->
 ### Delete user account
 
 ```
