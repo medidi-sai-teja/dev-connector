@@ -71,6 +71,8 @@ const NavBar = () => {
         : "text-base-content/75 hover:bg-base-100/70 hover:text-base-content"
     }`;
 
+  if (!user) return null;
+
   return (
     <>
       <aside className="fixed inset-x-0 top-0 z-40 border-b border-base-content/10 bg-base-300 md:inset-y-0 md:right-auto md:w-60 md:border-b-0 md:border-r">
@@ -98,8 +100,7 @@ const NavBar = () => {
             )}
           </div>
 
-          {user ? (
-            <>
+          <>
               <nav
                 aria-label="Main navigation"
                 className="flex items-center gap-1 overflow-x-auto pb-1 md:flex-1 md:flex-col md:items-stretch md:gap-2 md:overflow-visible md:pb-0"
@@ -180,14 +181,7 @@ const NavBar = () => {
                   Logout
                 </button>
               </div>
-            </>
-          ) : (
-            (location.pathname === "/home" || location.pathname === "/") && (
-              <Link to="/login" className="btn btn-outline btn-sm ml-auto border-primary text-primary md:ml-2">
-                Login
-              </Link>
-            )
-          )}
+          </>
         </div>
       </aside>
 
