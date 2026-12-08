@@ -85,7 +85,7 @@ const Body = () => {
   return (
     <div className="min-h-screen">
       <NavBar />
-      <main className="min-h-screen pt-28 md:ml-60 md:pt-0">
+      <main className={userData ? "min-h-screen pt-28 md:ml-60 md:pt-0" : "min-h-screen"}>
         <Outlet />
       </main>
     </div>

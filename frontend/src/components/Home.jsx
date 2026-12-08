@@ -1,5 +1,6 @@
 import { useEffect, useState, memo } from "react";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
  
 const tags = [
   "Frontend Developer",
@@ -128,6 +129,13 @@ const Home = () => {
             {carouselItems[carouselIndex]}
           </motion.div>
 
+          <Link
+            to="/login"
+            className="btn btn-primary btn-wide shadow-lg transition-transform duration-200 hover:scale-105"
+          >
+            Login
+          </Link>
+
           {/* <div className="overflow-hidden whitespace-nowrap mb-10">
             <motion.div
               className="inline-block"
@@ -189,12 +197,12 @@ const Home = () => {
             Join thousands of developers who have already found their ideal
             collaborators
           </p>
-          <a
-            href="/login"
+          <Link
+            to="/login"
             className="btn btn-primary btn-wide text-lg shadow-lg hover:scale-105 transition-transform duration-200"
           >
              Get Started Now
-          </a>
+          </Link>
         </div>
       </section>
     </div>
