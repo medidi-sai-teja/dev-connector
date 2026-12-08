@@ -4,9 +4,89 @@ const { auth } = require('../middlewares/authMiddleware');
 const { ChatMessageModel } = require('../models/chatMessageModel');
 const { hasAcceptedConnection } = require('../utils/chatAccess');
 const { UserModel } = require('../models/userModel');
+const { ConnectionRequestModel } = require('../models/connectionRequestModel');
 
 const chatRouter = express.Router();
 const exposedSenderFields = 'name profilePictureURL';
+
+chatRouter.get('/chat/conversations', auth, async (req, res) => {
+    try {
+        const userId = req.user._id;
+        const acceptedConnections = await ConnectionRequestModel.find({
+            status: 'accepted',
+            $or: [
+                { fromUserId: userId },
+                { toUserId: userId },
+            ],
+        }).select('fromUserId toUserId');
+
+        const connectedUserIds = acceptedConnections.map((connection) =>
+            connection.fromUserId.equals(userId)
+                ? connection.toUserId
+                : connection.fromUserId
+        );
+
+        const users = await UserModel.find({ _id: { $in: connectedUserIds } })
+            .select(exposedSenderFields)
+            .lean();
+        const userById = new Map(users.map((user) => [user._id.toString(), user]));
+
+        const messages = await ChatMessageModel.find({
+            $or: [
+                { senderId: userId, recipientId: { $in: connectedUserIds } },
+                { recipientId: userId, senderId: { $in: connectedUserIds } },
+            ],
+        })
+            .sort({ createdAt: -1 })
+            .limit(5000)
+            .select('senderId recipientId text createdAt readAt')
+            .lean();
+
+        const conversationsByUser = new Map();
+        messages.forEach((message) => {
+            const otherUserId = message.senderId.equals(userId)
+                ? message.recipientId.toString()
+                : message.senderId.toString();
+            const conversation = conversationsByUser.get(otherUserId) || {
+                latestMessage: message,
+                unreadCount: 0,
+            };
+
+            if (message.recipientId.equals(userId) && !message.readAt) {
+                conversation.unreadCount += 1;
+            }
+            conversationsByUser.set(otherUserId, conversation);
+        });
+
+        const conversations = connectedUserIds
+            .map((connectedUserId) => {
+                const id = connectedUserId.toString();
+                const details = conversationsByUser.get(id);
+                return {
+                    user: userById.get(id),
+                    latestMessage: details?.latestMessage
+                        ? {
+                            text: details.latestMessage.text,
+                            createdAt: details.latestMessage.createdAt,
+                            senderId: details.latestMessage.senderId.toString(),
+                        }
+                        : null,
+                    unreadCount: details?.unreadCount || 0,
+                };
+            })
+            .filter((conversation) => conversation.user)
+            .sort((first, second) => {
+                if (!first.latestMessage) return second.latestMessage ? 1 : 0;
+                if (!second.latestMessage) return -1;
+                return new Date(second.latestMessage.createdAt) - new Date(first.latestMessage.createdAt);
+            });
+
+        res.status(200).json({ conversations });
+    } catch (error) {
+        console.error('Unable to load conversations:', error);
+        res.status(500).json({ message: 'Unable to load conversations.' });
+    }
+});
 
 chatRouter.get('/chat/notifications', auth, async (req, res) => {
     try {

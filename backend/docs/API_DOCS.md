@@ -153,6 +153,14 @@ GET /user/requests/received
 
 ## Chat
 
+### List chat conversations
+
+```
+GET /chat/conversations
+```
+
+Requires a bearer access token. Returns accepted connections with each thread's latest message preview and unread count, sorted by recent activity.
+
 ### Get unread message conversations
 
 ```

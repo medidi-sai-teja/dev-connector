@@ -83,9 +83,11 @@ const Body = () => {
   }, [dispatch, userData?._id]);
 
   return (
-    <div>
+    <div className="min-h-screen">
       <NavBar />
-      <Outlet />
+      <main className="min-h-screen pt-28 md:ml-60 md:pt-0">
+        <Outlet />
+      </main>
     </div>
   );
 };
