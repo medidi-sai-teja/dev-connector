@@ -7,6 +7,7 @@ import appStore from "./utils/appStore";
 import Feed from "./components/Feed";
 import Connections from "./components/Connections";
 import Requests from "./components/Requests";
+import Chat from "./components/Chat";
 // import Premium from "./components/Premium";
 // import Chat from "./components/Chat";
 import Home from "./components/Home";
@@ -25,14 +26,19 @@ function AppRoutes() {
           }
         />
         <Route path="/home" element={<Home />} />
-        <Route path="/login" element={<Login />} />
+        <Route
+          path="/login"
+          element={user ? <Navigate to="/feed" replace /> : <Login />}
+        />
         <Route element={<RequireAuth />}>
           <Route path="/feed" element={<Feed />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/connections" element={<Connections />} />
           <Route path="/requests" element={<Requests />} />
+          <Route path="/chat" element={<Chat />} />
+          <Route path="/chat/:targetUserId" element={<Chat />} />
           {/* <Route path="/premium" element={<Premium />} />
-          <Route path="/chat/:targetUserId" element={<Chat />} /> */}
+          */}
         </Route>
       </Route>
     </Routes>

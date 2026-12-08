@@ -107,6 +107,11 @@ const userSchema = mongoose.Schema({
         validate: (url) => validator.isURL(url),
     },
 
+    profilePicturePublicId: {
+        type: String,
+        select: false,
+    },
+
     skills:{
         type: [{
             type: String,
