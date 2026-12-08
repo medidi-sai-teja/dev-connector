@@ -8,6 +8,7 @@ import OnlineIndicator from "./OnlineIndicator";
 const Connections = () => {
   const connections = useSelector((store) => store.connections);
   const onlineUsers = useSelector((store) => store.presence);
+  const unreadByUser = useSelector((store) => store.messageNotifications.byUser);
   const dispatch = useDispatch();
   const fetchConnections = async () => {
     try {
@@ -63,10 +64,17 @@ const Connections = () => {
             <Link
               to={`/chat/${connectedUser._id}`}
               state={{ user: connectedUser }}
-              className="btn btn-primary ml-auto"
+              className="btn btn-primary ml-auto gap-2"
               aria-label={`Message ${name}`}
             >
               Message
+              {unreadByUser[String(connectedUser._id)]?.count > 0 && (
+                <span className="badge badge-sm border-0 bg-base-100 text-primary">
+                  {unreadByUser[String(connectedUser._id)].count > 99
+                    ? "99+"
+                    : unreadByUser[String(connectedUser._id)].count}
+                </span>
+              )}
             </Link>
           </div>
         );

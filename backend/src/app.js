@@ -23,6 +23,7 @@ const io = new Server(server, {
 });
 
 registerChatSocket(io);
+app.set('io', io);
 
 connectDB() 
 .then(()=> {

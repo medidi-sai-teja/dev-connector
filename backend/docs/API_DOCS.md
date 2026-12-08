@@ -153,6 +153,22 @@ GET /user/requests/received
 
 ## Chat
 
+### Get unread message conversations
+
+```
+GET /chat/notifications
+```
+
+Requires a bearer access token. Returns unread message counts grouped by sender, with the latest message and sender profile for each conversation.
+
+### Mark a conversation read
+
+```
+PATCH /chat/:targetUserId/read
+```
+
+Requires a bearer access token and an accepted connection. Marks incoming messages from the target user as read.
+
 ### Load recent messages
 
 ```
@@ -167,6 +183,8 @@ Socket.IO connects to the backend origin using the default `/socket.io` path. Pa
 
 - `presence:init` returns the currently active user IDs to the newly connected client.
 - `presence:update` broadcasts `{ userId, isOnline }` when a user's first socket connects or last socket disconnects.
+- `chat:notification` is sent to the recipient's authenticated user room when a new message is saved.
+- `chat:read` is sent to the reader's authenticated user room when a conversation is marked read.
 - `chat:join` with `{ targetUserId }`; acknowledge `{ ok: true }` or `{ error }`.
 - `chat:typing` with `{ targetUserId, isTyping }`; relays transient typing state to the other participant in the joined room.
 - `chat:send` with `{ targetUserId, text }`; text must contain 1 to 2000 characters. Acknowledge `{ ok: true, message }` or `{ error }`.

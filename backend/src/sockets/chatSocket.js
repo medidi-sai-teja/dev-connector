@@ -28,6 +28,7 @@ const registerChatSocket = (io) => {
         const wasOffline = userSockets.size === 0;
         userSockets.add(socket.id);
         activeSocketsByUser.set(userId, userSockets);
+        socket.join(`user:${userId}`);
 
         socket.emit('presence:init', [...activeSocketsByUser.keys()]);
         if (wasOffline) {
@@ -119,6 +120,13 @@ const registerChatSocket = (io) => {
                 };
 
                 io.to(roomId).emit('chat:message', payload);
+                io.to(`user:${targetUserId}`).emit('chat:notification', {
+                    userId: senderId.toString(),
+                    userName: socket.data.user.name,
+                    userPicture: socket.data.user.profilePictureURL,
+                    text: message.text,
+                    createdAt: message.createdAt,
+                });
                 acknowledge({ ok: true, message: payload });
             } catch (error) {
                 acknowledge({ error: 'Unable to send message.' });

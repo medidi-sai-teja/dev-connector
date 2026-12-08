@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { createSocketConnection } from "../utils/socket";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import api from "../utils/api";
+import { clearConversationNotifications } from "../utils/messageNotificationSlice";
 
 const normalizeMessage = (message) => ({
   _id: String(message._id),
@@ -26,6 +27,7 @@ const mergeMessages = (current, incoming) => {
 const Chat = () => {
   const { targetUserId } = useParams();
   const location = useLocation();
+  const dispatch = useDispatch();
   const currentUser = useSelector((store) => store.user);
   const isChatUserOnline = useSelector((store) =>
     store.presence.includes(String(targetUserId))
@@ -74,6 +76,13 @@ const Chat = () => {
       if (active) {
         setMessages((current) => mergeMessages(current, [normalizeMessage(message)]));
         setPeerTyping(false);
+        const senderId = String(message.senderId?._id || message.senderId);
+        if (senderId === String(targetUserId)) {
+          api
+            .patch(`/chat/${targetUserId}/read`)
+            .then(() => dispatch(clearConversationNotifications(String(targetUserId))))
+            .catch((error) => console.error("Unable to mark chat messages as read:", error));
+        }
       }
     });
 
@@ -95,7 +104,12 @@ const Chat = () => {
           const history = response.data.messages.map(normalizeMessage);
           setMessages((current) => mergeMessages(current, history));
           setError("");
+          return api.patch(`/chat/${targetUserId}/read`);
         }
+        return undefined;
+      })
+      .then(() => {
+        if (active) dispatch(clearConversationNotifications(String(targetUserId)));
       })
       .catch((requestError) => {
         if (active) {
@@ -115,7 +129,7 @@ const Chat = () => {
       socket.disconnect();
       socketRef.current = null;
     };
-  }, [targetUserId, currentUser?._id]);
+  }, [dispatch, targetUserId, currentUser?._id]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
