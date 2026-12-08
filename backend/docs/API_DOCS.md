@@ -151,3 +151,27 @@ GET /user/requests/received
 ```
 <!-- ########################################### -->
 
+## Chat
+
+### Load recent messages
+
+```
+GET /chat/:targetUserId
+```
+
+Requires a bearer access token and an accepted connection with the target user. Returns up to the latest 100 messages in chronological order.
+
+### Real-time events
+
+Socket.IO connects to the backend origin using the default `/socket.io` path. Pass the access JWT in the Socket.IO `auth.token` handshake field.
+
+- `presence:init` returns the currently active user IDs to the newly connected client.
+- `presence:update` broadcasts `{ userId, isOnline }` when a user's first socket connects or last socket disconnects.
+- `chat:join` with `{ targetUserId }`; acknowledge `{ ok: true }` or `{ error }`.
+- `chat:typing` with `{ targetUserId, isTyping }`; relays transient typing state to the other participant in the joined room.
+- `chat:send` with `{ targetUserId, text }`; text must contain 1 to 2000 characters. Acknowledge `{ ok: true, message }` or `{ error }`.
+- `chat:message` broadcasts each persisted message to both participants in the conversation room.
+
+Both participants must have an accepted connection. The server derives sender identity from the verified JWT and persists messages in MongoDB before broadcasting them.
+<!-- ########################################### -->
+

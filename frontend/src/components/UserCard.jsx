@@ -1,11 +1,14 @@
 import api from "../utils/api";
 import { useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 import { removeUserFromFeed } from "../utils/feedSlice";
+import OnlineIndicator from "./OnlineIndicator";
 
 const UserCard = ({ user }) => {
   
   const { _id, name, profilePictureURL, age, gender, about, skills } = user;
   const dispatch = useDispatch();
+  const isOnline = useSelector((store) => store.presence.includes(String(_id)));
   const skillList = (Array.isArray(skills) ? skills : [skills || ""])
     .flatMap((skill) => String(skill).split(","))
     .map((skill) => skill.trim())
@@ -23,8 +26,9 @@ const UserCard = ({ user }) => {
   
   return (
     <div className="card bg-base-300 w-96 shadow-xl">
-      <figure>
-        <img src={profilePictureURL} alt="photo" />
+      <figure className="relative">
+        <img src={profilePictureURL} alt={`${name}'s profile`} />
+        {isOnline && <OnlineIndicator />}
       </figure>
       <div className="card-body">
         <h2 className="card-title">{name}</h2>

@@ -3,9 +3,11 @@ import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { addConnections } from "../utils/conectionSlice";
 import { Link } from "react-router-dom";
+import OnlineIndicator from "./OnlineIndicator";
 
 const Connections = () => {
   const connections = useSelector((store) => store.connections);
+  const onlineUsers = useSelector((store) => store.presence);
   const dispatch = useDispatch();
   const fetchConnections = async () => {
     try {
@@ -34,22 +36,22 @@ const Connections = () => {
       <h1 className="text-bold text-white text-3xl">Connections</h1>
 
       {connections.map((connection) => {
-        const { _id} =
-          connection; 
-        const {name, profilePictureURL, age, gender, about } =
-          connection.toUserId || connection.fromUserId;
+        const connectedUser = connection.toUserId || connection.fromUserId;
+        const { _id } = connection;
+        const { name, profilePictureURL, age, gender, about } = connectedUser;
 
         return (
           <div
             key={_id}
             className="flex m-4 p-4 rounded-lg bg-base-300 w-1/2 mx-auto"
           >
-            <div>
+            <div className="relative shrink-0">
               <img
                 alt="photo"
                 className="w-20 h-20 rounded-full object-cover"
                 src={profilePictureURL}
               />
+              {onlineUsers.includes(String(connectedUser._id)) && <OnlineIndicator />}
             </div>
             <div className="text-left mx-4 ">
               <h2 className="font-bold text-xl">
@@ -58,9 +60,14 @@ const Connections = () => {
               {age && gender && <p>{age + ", " + gender}</p>}
               <p>{about}</p>
             </div>
-            {/* <Link to={"/chat/" + _id}>
-              <button className="btn btn-primary">Chat</button>
-            </Link> */}
+            <Link
+              to={`/chat/${connectedUser._id}`}
+              state={{ user: connectedUser }}
+              className="btn btn-primary ml-auto"
+              aria-label={`Message ${name}`}
+            >
+              Message
+            </Link>
           </div>
         );
       })}

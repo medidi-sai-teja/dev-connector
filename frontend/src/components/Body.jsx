@@ -1,13 +1,18 @@
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 import NavBar from "./NavBar";
 import api from "../utils/api";
 import { useDispatch, useSelector } from "react-redux";
 import { addUser } from "../utils/userSlice";
 import { useEffect } from "react";
+import { createSocketConnection } from "../utils/socket";
+import {
+  clearPresence,
+  setOnlineUsers,
+  updateUserPresence,
+} from "../utils/presenceSlice";
 
 const Body = () => {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
   const userData = useSelector((store) => store.user);
 
   const fetchUser = async () => {
@@ -24,6 +29,26 @@ const Body = () => {
     fetchUser();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (!userData) {
+      dispatch(clearPresence());
+      return undefined;
+    }
+
+    const socket = createSocketConnection();
+    socket.on("presence:init", (onlineUsers) => {
+      dispatch(setOnlineUsers(onlineUsers));
+    });
+    socket.on("presence:update", (presenceUpdate) => {
+      dispatch(updateUserPresence(presenceUpdate));
+    });
+
+    return () => {
+      socket.disconnect();
+      dispatch(clearPresence());
+    };
+  }, [dispatch, userData?._id]);
 
   return (
     <div>
